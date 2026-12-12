@@ -1,25 +1,22 @@
-
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/recipe.dart';
-import '../repositories/recipe_repository.dart';
+import '../providers/favorites_provider.dart';
 import '../repositories/api_recipe_repository.dart';
+import '../repositories/recipe_repository.dart';
+import '../widgets/error_view.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
   final int id;
 
-  const RecipeDetailsScreen({
-    super.key,
-    required this.id,
-  });
+  const RecipeDetailsScreen({super.key, required this.id});
 
   @override
-  State<RecipeDetailsScreen> createState() =>
-      _RecipeDetailsScreenState();
+  State<RecipeDetailsScreen> createState() => _RecipeDetailsScreenState();
 }
 
-class _RecipeDetailsScreenState
-    extends State<RecipeDetailsScreen> {
+class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   final RecipeRepository repository = ApiRecipeRepository();
 
   late Future<Recipe> recipeFuture;
@@ -28,167 +25,203 @@ class _RecipeDetailsScreenState
   void initState() {
     super.initState();
 
-    recipeFuture =
-        repository.fetchRecipeById(widget.id);
+    recipeFuture = repository.fetchRecipeById(widget.id);
   }
 
   void retry() {
     setState(() {
-      recipeFuture =
-          repository.fetchRecipeById(widget.id);
+      recipeFuture = repository.fetchRecipeById(widget.id);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Recipe Details'),
-      ),
-      body: FutureBuilder<Recipe>(
-        future: recipeFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
+    return FutureBuilder<Recipe>(
+      future: recipeFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-          if (snapshot.hasError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'Չհաջողվեց բեռնել բաղադրատոմսը',
+        if (snapshot.hasError) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: ErrorView(error: snapshot.error!, onRetry: retry),
+          );
+        }
+
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            body: Center(child: Text('Բաղադրատոմսը չի գտնվել')),
+          );
+        }
+
+        final recipe = snapshot.data!;
+
+        return Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 320,
+                pinned: true,
+                backgroundColor: Colors.deepOrange,
+                foregroundColor: Colors.white,
+                flexibleSpace: FlexibleSpaceBar(
+                  title: Text(
+                    recipe.name,
+                    style: const TextStyle(
+                      shadows: [Shadow(color: Colors.black, blurRadius: 8)],
+                    ),
                   ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: retry,
-                    child: const Text('Կրկին փորձել'),
+                  background: Hero(
+                    tag: 'recipe-${recipe.id}',
+                    child: Image.network(
+                      recipe.image,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) {
+                        return const ColoredBox(
+                          color: Colors.orange,
+                          child: Icon(Icons.restaurant, size: 70),
+                        );
+                      },
+                    ),
                   ),
-                ],
-              ),
-            );
-          }
+                ),
+                actions: [
+                  Consumer<FavoritesProvider>(
+                    builder: (context, provider, child) {
+                      final isFavorite = provider.isFavorite(recipe.id);
 
-          if (!snapshot.hasData) {
-            return const Center(
-              child: Text('Բաղադրատոմսը չի գտնվել'),
-            );
-          }
-
-          final Recipe recipe = snapshot.data!;
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.network(
-                    recipe.image,
-                    width: double.infinity,
-                    height: 250,
-                    fit: BoxFit.cover,
-                    errorBuilder:
-                        (context, error, stackTrace) {
-                      return const SizedBox(
-                        height: 250,
-                        child: Center(
-                          child: Icon(
-                            Icons.restaurant,
-                            size: 70,
-                          ),
+                      return IconButton(
+                        onPressed: () {
+                          context.read<FavoritesProvider>().toggle(recipe.id);
+                        },
+                        icon: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          color: Colors.white,
                         ),
                       );
                     },
                   ),
-                ),
+                ],
+              ),
 
-                const SizedBox(height: 20),
-
-                Text(
-                  recipe.name,
-                  style: const TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                Text(
-                  '⭐ ${recipe.rating}',
-                  style: const TextStyle(fontSize: 18),
-                ),
-
-                Text('Խոհանոց՝ ${recipe.cuisine}'),
-
-                Text(
-                  'Պատրաստման ժամանակ՝ '
-                  '${recipe.cookTimeMinutes} րոպե',
-                ),
-
-                Text(
-                  'Դժվարություն՝ ${recipe.difficulty}',
-                ),
-
-                const SizedBox(height: 24),
-
-                const Text(
-                  'Բաղադրիչներ',
-                  style: TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                ...recipe.ingredients.map((ingredient) {
-                  return ListTile(
-                    leading: const Icon(
-                      Icons.check_circle,
-                      color: Colors.green,
-                    ),
-                    title: Text(ingredient),
-                  );
-                }),
-
-                const SizedBox(height: 20),
-
-                const Text(
-                  'Պատրաստման քայլեր',
-                  style: TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                ...recipe.instructions
-                    .asMap()
-                    .entries
-                    .map((entry) {
-                  return ListTile(
-                    leading: CircleAvatar(
-                      child: Text(
-                        '${entry.key + 1}',
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        recipe.name,
+                        style: const TextStyle(
+                          fontSize: 27,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    title: Text(entry.value),
-                  );
-                }),
-              ],
-            ),
-          );
-        },
-      ),
+
+                      const SizedBox(height: 16),
+
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          Chip(
+                            avatar: const Icon(Icons.public),
+                            label: Text(recipe.cuisine),
+                          ),
+                          Chip(
+                            avatar: const Icon(Icons.star),
+                            label: Text('${recipe.rating}'),
+                          ),
+                          Chip(
+                            avatar: const Icon(Icons.timer),
+                            label: Text('${recipe.cookTimeMinutes} min'),
+                          ),
+                          Chip(
+                            avatar: const Icon(Icons.speed),
+                            label: Text(recipe.difficulty),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      const Text(
+                        'Բաղադրիչներ',
+                        style: TextStyle(
+                          fontSize: 23,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      ...recipe.ingredients.map((ingredient) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  ingredient,
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+
+                      const SizedBox(height: 25),
+
+                      const Text(
+                        'Պատրաստման քայլեր',
+                        style: TextStyle(
+                          fontSize: 23,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      ...recipe.instructions.asMap().entries.map((entry) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              CircleAvatar(
+                                backgroundColor: Colors.deepOrange,
+                                foregroundColor: Colors.white,
+                                child: Text('${entry.key + 1}'),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Text(
+                                  entry.value,
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

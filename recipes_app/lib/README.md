@@ -1,26 +1,95 @@
 
 # Recipes App
 
-Ays naxagitsy Flutter havelvats e, vortex kareli e ditel, voronel ev usumnasirel baghadratomser։
+Recipes App-y Flutter havelvats e, vori mijոցov kareli e ditel ev voronel baghadratomser, avelacnel sirелineri mej ev usumnasirel dranq։
 
 Tvyalnery stanum enq DummyJSON API-ic։
 
-Ogtagortsvum en Dart, Flutter, HTTP, REST API, Future, Async, Await, FutureBuilder ev JSON։
+## Ogtagortsvats texnologianer
 
-Future-y nerkayacnum e apagayum stacvogh ardyunqy։ Orinak API-ic stacvogh patasxany։
+- Dart
+- Flutter
+- Provider
+- HTTP
+- REST API
+- Future
+- Async / Await
+- FutureBuilder
+- JSON
+- Hero Animation
+- SliverAppBar
 
-async-y nshum e vor funktsian asinchron e, isk await-y spasum e Future-i avartin։
+## Provider
 
-Ete Future-y steghtsenq build()-um, amen angam UI-i verakarutsman zhamanak karogh e nor harcum ugharkvel։ Ayd patjarov Future-y steghtsum enq initState()-um։
+Provider-y ogtagortsvum e havelvatsi State-y karavarelu hamar։
 
-Krkin pordzel kotaky steghtsum e nor Future ev krkin harcum e ugharkum API-in։
+FavoritesProvider-y pahum e sirеli baghadratomseri ID-ները Set<int>-um։
 
-API-i ashxatanqy sksvum e http.get()-ic։ await-y spasum e patasxanin։ statusCode-y stugum e patasxany։ jsonDecode()-y JSON-y dardznum e Dart tvyalner։ Recipe.fromJson()-y steghtsum e Recipe obyekt, isk toList()-y veradardznum e baghadratomseri cucaky։
+toggle()-y avelacnum kam heracnum e ID-n, isk notifyListeners()-y texekacnum e UI-in popoxutyan masin։
 
-jsonDecode()-y petq e, vor serveric stacvats JSON tvyalnery karoghananq ogtagortsel Dart-um։
+## watch, read ev select
 
-Details ejy stanum e miayn id, vorovhetev ayn inknuruyn API-ic stanum e amboghjakan tvyalnery։
+watch-y hetևum e Provider-i popoxutyunnerin։
 
-Hnaravor sxalnern en internet kapի bacakayutyuny, serveri sxal patasxany, timeout-y ev sxal JSON-y։ Repository-y poxancum e sxalnery, isk FutureBuilder-y cucadrum e dranq ogtaterin։
+read-y stanum e Provider-y aranc hetևelu։
 
-Havelvatsy uni baghadratomseri cucak, voronum, dzhvarutyan filtr, Pull to Refresh ev Details ej։
+select-y hetևum e miayn yndrvats tvyali popoxutyany։
+
+## HTTP-i ashxatanqy
+
+1. http.get()-y harcum e ugharkum serverin։
+2. await-y spasum e patasxanin։
+3. statusCode-y stugum e serveri patasxany։
+4. jsonDecode()-y JSON-y dardznum e Dart tvyalner։
+5. Recipe.fromJson()-y steghtsum e Recipe obyektner։
+6. ListView kam GridView-y cucadrum e baghadratomseri kartanery ekranin։
+
+## Error Handling
+
+Ete internet chka, arajanum e NoInternetException։
+
+Ete server-y 10 vayrkyanum chi patasxanum, arajanum e ServerTimeoutException։
+
+404-i depqum arajanum e RecipeNotFoundException։
+
+500 ev ayl serverayin sxalneri depqum arajanum e ServerException։
+
+ErrorView-y stanum e sxaly ev cucadrum hamapatasxan texekutyuny ev Krkin pordzel kotaky։
+
+## Favorites
+
+Erb sexmum em sirti vra, toggle()-y poxum e Set-i tvyalnery։
+
+notifyListeners()-y texekacnum e Provider-in hetևogh Widget-nerin։
+
+Selector-y verakarucum e miayn ayn karty, vori favorite vijaky poxvel e։
+
+## Navigation
+
+NavigationBar-y uni erku ej՝ Bagadratomser ev Sireliner։
+
+IndexedStack-y pahum e erku ejery, vor tabery poxeluc tvyalnery noric chbernvеn։
+
+## Animations
+
+AnimatedScale-y animacnum e sirti chapը։
+
+Hero-y animacvats ancum e steghtsum kartic Details ej։
+
+SliverAppBar-y scroll-i zhamanak poxum e verևi nkari chapը։
+
+## Inchու sirеlinery korchum en app-y pakeluc
+
+FavoritesProvider-y tvyalnery pahum e miayn RAM-um։ App-y pakeluc State-y korchum e։ Hաջորդ տարբերակում կարելի է օգտագործել local storage։
+
+## Havelvatsi hnaravorutyunner
+
+- Bagadratomseri cucak։
+- Voronum։
+- Sirеliner։
+- GridView kartaner։
+- Pull to Refresh։
+- Details ej։
+- Hero animation։
+- SliverAppBar։
+- Error handling։

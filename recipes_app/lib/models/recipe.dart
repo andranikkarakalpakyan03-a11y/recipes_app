@@ -1,4 +1,3 @@
-
 class Recipe {
   final int id;
   final String name;
@@ -27,17 +26,16 @@ class Recipe {
       id: (json['id'] as num).toInt(),
       name: json['name'] as String? ?? '',
       cuisine: json['cuisine'] as String? ?? '',
-      cookTimeMinutes:
-          (json['cookTimeMinutes'] as num?)?.toInt() ?? 0,
+      cookTimeMinutes: (json['cookTimeMinutes'] as num?)?.toInt() ?? 0,
       difficulty: json['difficulty'] as String? ?? '',
-      rating: (json['rating'] as num).toDouble(),
+      rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
       image: json['image'] as String? ?? '',
-      ingredients: List<String>.from(
-        json['ingredients'] as List? ?? [],
-      ),
-      instructions: List<String>.from(
-        json['instructions'] as List? ?? [],
-      ),
+      ingredients: (json['ingredients'] as List? ?? [])
+          .map((item) => item.toString())
+          .toList(),
+      instructions: (json['instructions'] as List? ?? [])
+          .map((item) => item.toString())
+          .toList(),
     );
   }
 }
