@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/recipe.dart';
 import '../repositories/recipe_repository.dart';
 import '../repositories/api_recipe_repository.dart';
-// import '../repositories/fake_recipe_repository.dart';
+
 
 import 'recipe_details_screen.dart';
 
@@ -16,7 +16,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // API-ից Fake անցնելու համար փոխիր միայն այս տողը։
+
   final RecipeRepository repository = ApiRecipeRepository();
 
   late Future<List<Recipe>> recipesFuture;
@@ -64,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       await newFuture;
     } catch (_) {
-      // Սխալը ցուցադրում է FutureBuilder-ը։
+  
     }
   }
 
