@@ -1,16 +1,26 @@
-Recipes App
 
-Ays havelvacy cucadrum e baxadratomseri cucak ogtagorcelov asinxron cragravorum ev FutureBuilder:
+# Recipes App
 
-1)
-Future y da xostum e, vor inch-vor arjeq kam sxal hasaneli kdarna apagayum: Ayn ogtagorcvum e aynpisi gorcoxutyunneri hamar, voronq jamanak en pahanjum (orinak serveric tvyal bernely) vorpeszi havelvaci ekrany chsari u chkaxi
-await y kangnecnum e tvyal async funkciayi katarumy aynqan jamanak minchev Future y avartvi ev veradardzni ir ardyunqy da ognum e asinxron kody grel sovorakan hajordakan kodi nman:
+Ays naxagitsy Flutter havelvats e, vortex kareli e ditel, voronel ev usumnasirel baghadratomser։
 
-2)Inchu e Future y initState um voch te build um
-Flutter um build() metody karox e kanchvel shat hachax (orinak erb sexmum enq ChoiceChip filtry ev ashxatum e setState()y)
-Ete fetchRecipes() y dneinq build() i mej  amen angam filtry poxelis kam ekrany tarmecnelis noric 2 vayrkyan harcum kuxarkver spinner kpttvr ev noric sxali havanakanutyun karajanar Isk initState()y ashxatum e yndameny mek angam ekrany stexcvelis
+Tvyalnery stanum enq DummyJSON API-ic։
 
-3)Inchpes e ashxatum <<Krkin porzel>> kochaky
-Erb harcumy dzaxoxvum e (snapshot.hasError), ekranin haytnvum e <<Krkin porzel>> kochaky:
-Ayn sexmelis kanchvum e _reloadRecipes() metody vory setState() i nersum noric kanchum e _repository.fetchRecipes() ev nor stacvac Future y veragrum e _recipesFuture popoxakanin
-setState() y stipum e FutureBuilder in noric ashxatel ays nor Future i het skzbum cuyc talov  spinner y apa tvyalnery kam nor sxaly
+Ogtagortsvum en Dart, Flutter, HTTP, REST API, Future, Async, Await, FutureBuilder ev JSON։
+
+Future-y nerkayacnum e apagayum stacvogh ardyunqy։ Orinak API-ic stacvogh patasxany։
+
+async-y nshum e vor funktsian asinchron e, isk await-y spasum e Future-i avartin։
+
+Ete Future-y steghtsenq build()-um, amen angam UI-i verakarutsman zhamanak karogh e nor harcum ugharkvel։ Ayd patjarov Future-y steghtsum enq initState()-um։
+
+Krkin pordzel kotaky steghtsum e nor Future ev krkin harcum e ugharkum API-in։
+
+API-i ashxatanqy sksvum e http.get()-ic։ await-y spasum e patasxanin։ statusCode-y stugum e patasxany։ jsonDecode()-y JSON-y dardznum e Dart tvyalner։ Recipe.fromJson()-y steghtsum e Recipe obyekt, isk toList()-y veradardznum e baghadratomseri cucaky։
+
+jsonDecode()-y petq e, vor serveric stacvats JSON tvyalnery karoghananq ogtagortsel Dart-um։
+
+Details ejy stanum e miayn id, vorovhetev ayn inknuruyn API-ic stanum e amboghjakan tvyalnery։
+
+Hnaravor sxalnern en internet kapի bacakayutyuny, serveri sxal patasxany, timeout-y ev sxal JSON-y։ Repository-y poxancum e sxalnery, isk FutureBuilder-y cucadrum e dranq ogtaterin։
+
+Havelvatsy uni baghadratomseri cucak, voronum, dzhvarutyan filtr, Pull to Refresh ev Details ej։

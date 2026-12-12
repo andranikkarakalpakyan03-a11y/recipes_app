@@ -1,69 +1,43 @@
+
 class Recipe {
-  final String id;
+  final int id;
   final String name;
   final String cuisine;
   final int cookTimeMinutes;
   final String difficulty;
   final double rating;
+  final String image;
+  final List<String> ingredients;
+  final List<String> instructions;
 
-  Recipe({
+  const Recipe({
     required this.id,
     required this.name,
     required this.cuisine,
     required this.cookTimeMinutes,
     required this.difficulty,
     required this.rating,
+    required this.image,
+    required this.ingredients,
+    required this.instructions,
   });
-}
 
-// 6 baxadratoms kexc cucakum
-final List<Recipe> mockRecipes = [
-  Recipe(
-    id: '1',
-    name: 'Խորոված',
-    cuisine: 'Հայկական',
-    cookTimeMinutes: 45,
-    difficulty: 'Medium',
-    rating: 4.9,
-  ),
-  Recipe(
-    id: '2',
-    name: 'Պիցցա Մարգարիտա',
-    cuisine: 'Իտալական',
-    cookTimeMinutes: 25,
-    difficulty: 'Easy',
-    rating: 4.7,
-  ),
-  Recipe(
-    id: '3',
-    name: 'Տոլմա խաղողի թփով',
-    cuisine: 'Հայկական',
-    cookTimeMinutes: 60,
-    difficulty: 'Medium',
-    rating: 4.8,
-  ),
-  Recipe(
-    id: '4',
-    name: 'Կեսար աղցան',
-    cuisine: 'Ամերիկյան',
-    cookTimeMinutes: 15,
-    difficulty: 'Easy',
-    rating: 4.5,
-  ),
-  Recipe(
-    id: '5',
-    name: 'Սպագետտի Կարբոնարա',
-    cuisine: 'Իտալական',
-    cookTimeMinutes: 20,
-    difficulty: 'Easy',
-    rating: 4.6,
-  ),
-  Recipe(
-    id: '6',
-    name: 'Բորշ',
-    cuisine: 'Ուկրաինական',
-    cookTimeMinutes: 50,
-    difficulty: 'Medium',
-    rating: 4.7,
-  ),
-];
+  factory Recipe.fromJson(Map<String, dynamic> json) {
+    return Recipe(
+      id: (json['id'] as num).toInt(),
+      name: json['name'] as String? ?? '',
+      cuisine: json['cuisine'] as String? ?? '',
+      cookTimeMinutes:
+          (json['cookTimeMinutes'] as num?)?.toInt() ?? 0,
+      difficulty: json['difficulty'] as String? ?? '',
+      rating: (json['rating'] as num).toDouble(),
+      image: json['image'] as String? ?? '',
+      ingredients: List<String>.from(
+        json['ingredients'] as List? ?? [],
+      ),
+      instructions: List<String>.from(
+        json['instructions'] as List? ?? [],
+      ),
+    );
+  }
+}

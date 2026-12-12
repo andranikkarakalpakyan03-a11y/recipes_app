@@ -1,7 +1,12 @@
+
 import 'package:flutter/material.dart';
 
 import '../models/recipe.dart';
-import '../repositories/fake_recipe_repository.dart';
+import '../repositories/recipe_repository.dart';
+import '../repositories/api_recipe_repository.dart';
+// import '../repositories/fake_recipe_repository.dart';
+
+import 'recipe_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -11,96 +16,168 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final FakeRecipeRepository _repository = FakeRecipeRepository();
+  // API-ից Fake անցնելու համար փոխիր միայն այս տողը։
+  final RecipeRepository repository = ApiRecipeRepository();
 
-  // Future y pahum enq popoxakani mej  vorpeszi setState i jamanak chstexcvi
-  late Future<List<Recipe>> _recipesFuture;
+  late Future<List<Recipe>> recipesFuture;
 
-  // yntrvac filtry skzbum petq e lini (bolory)
-  String _selectedDifficulty = 'Բոլորը';
-  final List<String> _filters = ['Բոլորը', 'Easy', 'Medium'];
+  final TextEditingController searchController =
+      TextEditingController();
+
+  String selectedDifficulty = 'Բոլորը';
+  String currentQuery = '';
 
   @override
   void initState() {
     super.initState();
-    // Future y stexcum enq miayn initState um
-    _recipesFuture = _repository.fetchRecipes();
+    recipesFuture = repository.fetchRecipes();
   }
 
-  //krkin pordzel ev Pull-to-refresh i hamar
-  Future<void> _reloadRecipes() async {
+  Future<void> searchRecipes(String query) async {
+    currentQuery = query.trim();
+
     setState(() {
-      _recipesFuture = _repository.fetchRecipes();
+      recipesFuture = currentQuery.isEmpty
+          ? repository.fetchRecipes()
+          : repository.searchRecipes(currentQuery);
     });
-    //spasum enq vorpeszi RefreshIndicator i pttvox nshany chisht pahin anhetana
-    await _recipesFuture;
+  }
+
+  void retry() {
+    setState(() {
+      recipesFuture = currentQuery.isEmpty
+          ? repository.fetchRecipes()
+          : repository.searchRecipes(currentQuery);
+    });
+  }
+
+  Future<void> refreshRecipes() async {
+    final Future<List<Recipe>> newFuture =
+        currentQuery.isEmpty
+            ? repository.fetchRecipes()
+            : repository.searchRecipes(currentQuery);
+
+    setState(() {
+      recipesFuture = newFuture;
+    });
+
+    try {
+      await newFuture;
+    } catch (_) {
+      // Սխալը ցուցադրում է FutureBuilder-ը։
+    }
+  }
+
+  List<Recipe> filterRecipes(List<Recipe> recipes) {
+    if (selectedDifficulty == 'Բոլորը') {
+      return recipes;
+    }
+
+    return recipes.where((recipe) {
+      return recipe.difficulty.toLowerCase() ==
+          selectedDifficulty.toLowerCase();
+    }).toList();
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Բաղադրատոմսեր'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text(
+          'Recipes App',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+      ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: 8.0,
-              horizontal: 16.0,
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              controller: searchController,
+              onSubmitted: searchRecipes,
+              decoration: InputDecoration(
+                hintText: 'Որոնել բաղադրատոմս...',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: IconButton(
+                  onPressed: () {
+                    searchController.clear();
+                    searchRecipes('');
+                  },
+                  icon: const Icon(Icons.clear),
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: _filters.map((filter) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6.0),
-                  child: ChoiceChip(
-                    label: Text(filter),
-                    selected: _selectedDifficulty == filter,
-                    onSelected: (bool selected) {
-                      if (selected) {
-                        // filtry poxelis miayn tarmacnum enq UI y  aranc noric tvyal bernelu
-                        setState(() {
-                          _selectedDifficulty = filter;
-                        });
-                      }
-                    },
-                  ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                'Բոլորը',
+                'Easy',
+                'Medium',
+              ].map((difficulty) {
+                return ChoiceChip(
+                  label: Text(difficulty),
+                  selected:
+                      selectedDifficulty == difficulty,
+                  onSelected: (selected) {
+                    setState(() {
+                      selectedDifficulty = difficulty;
+                    });
+                  },
                 );
               }).toList(),
             ),
           ),
 
-          // glxavor cucak FutureBuilder ov
+          const SizedBox(height: 10),
+
           Expanded(
             child: FutureBuilder<List<Recipe>>(
-              future: _recipesFuture,
+              future: recipesFuture,
               builder: (context, snapshot) {
-                // bernum e spinner
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                if (snapshot.connectionState ==
+                    ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
                 }
 
-                // ete sxal e berum e krkin pordzir kochaky
                 if (snapshot.hasError) {
                   return Center(
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(20),
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment:
+                            MainAxisAlignment.center,
                         children: [
                           const Icon(
                             Icons.error_outline,
+                            size: 60,
                             color: Colors.red,
-                            size: 48,
                           ),
                           const SizedBox(height: 12),
-                          Text(
-                            'Սխալ տեղի ունեցավ.\n${snapshot.error}',
+                          const Text(
+                            'Սխալ տվյալներ ստանալու ժամանակ',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 16),
                           ),
                           const SizedBox(height: 16),
                           ElevatedButton.icon(
-                            onPressed: _reloadRecipes,
+                            onPressed: retry,
                             icon: const Icon(Icons.refresh),
                             label: const Text('Կրկին փորձել'),
                           ),
@@ -110,82 +187,99 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 }
 
-                // ete datark e asum e baxadratomser chkan
-                final allRecipes = snapshot.data ?? [];
-                if (allRecipes.isEmpty) {
-                  return const Center(
+                final recipes = snapshot.data ?? [];
+
+                final filteredRecipes =
+                    filterRecipes(recipes);
+
+                if (filteredRecipes.isEmpty) {
+                  return Center(
                     child: Text(
-                      'Բաղադրատոմսեր չկան',
-                      style: TextStyle(fontSize: 18),
+                      currentQuery.isNotEmpty
+                          ? 'Ոչինչ չի գտնվել'
+                          : 'Բաղադրատոմսեր չկան',
+                      style: const TextStyle(fontSize: 18),
                     ),
                   );
                 }
 
-                //filtrum enq arden bernvac cucaky ChoiceChipi
-                final filteredRecipes = _selectedDifficulty == 'Բոլորը'
-                    ? allRecipes
-                    : allRecipes
-                          .where(
-                            (recipe) =>
-                                recipe.difficulty == _selectedDifficulty,
-                          )
-                          .toList();
-
-                // Pull to refresh + tvyalneri cucak
                 return RefreshIndicator(
-                  onRefresh: _reloadRecipes,
-                  child: filteredRecipes.isEmpty
-                      ? ListView(
-                          children: const [
-                            SizedBox(height: 100),
-                            Center(
-                              child: Text(
-                                'Այս դժվարությամբ բաղադրատոմսեր չկան',
-                              ),
-                            ),
-                          ],
-                        )
-                      : ListView.builder(
-                          itemCount: filteredRecipes.length,
-                          itemBuilder: (context, index) {
-                            final recipe = filteredRecipes[index];
-                            return Card(
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 8,
-                              ),
-                              child: ListTile(
-                                title: Text(
-                                  recipe.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
+                  onRefresh: refreshRecipes,
+                  child: ListView.builder(
+                    physics:
+                        const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(12),
+                    itemCount: filteredRecipes.length,
+                    itemBuilder: (context, index) {
+                      final recipe =
+                          filteredRecipes[index];
+
+                      return Card(
+                        elevation: 3,
+                        margin: const EdgeInsets.only(
+                          bottom: 12,
+                        ),
+                        child: ListTile(
+                          contentPadding:
+                              const EdgeInsets.all(10),
+                          leading: ClipRRect(
+                            borderRadius:
+                                BorderRadius.circular(8),
+                            child: Image.network(
+                              recipe.image,
+                              width: 75,
+                              height: 75,
+                              fit: BoxFit.cover,
+                              errorBuilder:
+                                  (context, error, stackTrace) {
+                                return const SizedBox(
+                                  width: 75,
+                                  height: 75,
+                                  child: Icon(
+                                    Icons.restaurant,
+                                    size: 35,
                                   ),
-                                ),
-                                subtitle: Text(
-                                  '${recipe.cuisine} • ${recipe.cookTimeMinutes} րոպե • ${recipe.difficulty}',
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.star,
-                                      color: Colors.amber,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      recipe.rating.toString(),
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                );
+                              },
+                            ),
+                          ),
+                          title: Text(
+                            recipe.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          subtitle: Padding(
+                            padding:
+                                const EdgeInsets.only(top: 6),
+                            child: Text(
+                              '${recipe.cuisine}\n'
+                              '${recipe.cookTimeMinutes} րոպե • '
+                              '${recipe.difficulty}',
+                            ),
+                          ),
+                          trailing: Text(
+                            '⭐ ${recipe.rating}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) {
+                                  return RecipeDetailsScreen(
+                                    id: recipe.id,
+                                  );
+                                },
                               ),
                             );
                           },
                         ),
+                      );
+                    },
+                  ),
                 );
               },
             ),

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
@@ -15,7 +16,9 @@ class RecipesApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'Recipes App',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.orange,
+        ),
         useMaterial3: true,
       ),
       home: const HomeScreen(),
